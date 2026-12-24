@@ -512,7 +512,7 @@ func (s *server) watchExpiringResets(ctx context.Context) {
 	for ctx.Err() == nil {
 		var next time.Time
 		for _, account := range s.pool.all() {
-			if account.paused() || account.needsReauth() {
+			if account.paused() || account.needsReauth() || s.pool.routingCandidate(account).blocked {
 				continue
 			}
 			_, credits, _ := account.bankedResets()

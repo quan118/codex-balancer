@@ -90,7 +90,7 @@ latency, never audio or transcript text.
 For a session tree with neither an accepted route nor a provisional claim, the
 server considers accounts in this order:
 
-1. Exclude paused, spent, cooling, signed-out, unknown-quota, non-routable, and
+1. Exclude blocked, paused, spent, cooling, signed-out, unknown-quota, non-routable, and
    weekly-exhausted accounts from included-quota placement.
 2. If all available accounts publish model catalogs and at least one of them
    carries the requested model and service tier, exclude the accounts that lack
@@ -111,6 +111,10 @@ normal per-account routing once quota is known. Free accounts and managed Busine
 and Enterprise workspace plans are excluded from routing by default, including
 retained owners and credit fallback. A socket whose account becomes free retires
 before forwarding another message.
+
+Accounts whose email is in the `blocked-emails` setting are excluded from all
+routing, including retained owners and credit fallback. Blocking an email closes
+that account's existing sockets.
 
 Credits are spent only on accounts an admin opts in with the Use credits
 control on the admin page or `codex-balancer accounts credits <account> on`.
@@ -147,7 +151,7 @@ When no eligible account with included quota is available, routing can use the
 credit balance of an account opted in to credits. A paid account must have a
 known quota window lasting at least a week with 100% usage. Every opted-in
 account needs a positive finite balance with `has_credits` enabled or unlimited
-credits. Paused and signed-out accounts, cooldowns, spend caps, and credit
+credits. Blocked, paused, and signed-out accounts, cooldowns, spend caps, and credit
 overage limits still exclude an account.
 
 Credit fallback retains an eligible conversation owner when possible, then
@@ -161,8 +165,8 @@ With usage polling enabled, the server schedules each account's earliest banked
 reset for five minutes before the credit expires. If the server discovers the
 credit during those final five minutes, it tries immediately. It checks the
 upstream credit list again before redemption and skips expired or undated
-credits, paused accounts, and accounts that need reauthentication. Running out
-of quota does not trigger a reset.
+credits, blocked and paused accounts, and accounts that need reauthentication.
+Running out of quota does not trigger a reset.
 
 Before sending a redemption, the server records the attempt in SQLite.
 For five minutes after a manual or automatic attempt, all servers sharing that

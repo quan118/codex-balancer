@@ -195,7 +195,7 @@ func (s *server) sendTranscription(ctx context.Context, account *Account, upload
 	if !s.refreshedContext(ctx, account, account.id()) {
 		return nil, errTranscriptionCredentialsRejected
 	}
-	candidate := account.routingCandidate()
+	candidate := s.pool.routingCandidate(account)
 	now := time.Now()
 	if s.pool.find(candidate.id) != account || !candidate.servable(now) {
 		return nil, errTranscriptionCredentialsRejected

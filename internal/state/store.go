@@ -14,7 +14,7 @@ import (
 
 const (
 	ApplicationID = 0x43425853
-	schemaVersion = 11
+	schemaVersion = 12
 )
 
 const currentSchema = `CREATE TABLE accounts (
@@ -54,7 +54,7 @@ CREATE TABLE response_usage (
 	account_id TEXT REFERENCES accounts(account_id) ON DELETE SET NULL
 ) STRICT;
 CREATE INDEX response_usage_at ON response_usage (at_ns);
-CREATE INDEX response_usage_api_key ON response_usage (api_key_name);` + settingsSchema + adminSchema + modelsSchema + adminSessionsSchema + accountCreditsSchema + resetAttemptSchema
+CREATE INDEX response_usage_api_key ON response_usage (api_key_name);` + settingsSchema + adminSchema + modelsSchema + adminSessionsSchema + accountCreditsSchema + resetAttemptSchema + blockedEmailsSchema
 
 const settingsSchema = `CREATE TABLE settings (
 	id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -254,6 +254,12 @@ func (s *Store) initialize() error {
 			return err
 		}
 		version = 11
+	}
+	if version == 11 {
+		if err := s.migrateBlockedEmails(); err != nil {
+			return err
+		}
+		version = 12
 	}
 	if version != schemaVersion {
 		return fmt.Errorf("state schema %d is unsupported; expected %d", version, schemaVersion)

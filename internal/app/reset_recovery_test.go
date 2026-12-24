@@ -186,7 +186,11 @@ func TestAutomaticResetRechecksExpiringCreditsOnStartup(t *testing.T) {
 		paused.Paused = true
 		signedOut := testSpentAccountWithReset("signed-out", soon)
 		signedOut.Reauth = "reauth required"
-		s, api := resetWatchServer(t, paused, signedOut, stale, due)
+		blocked := testSpentAccountWithReset("blocked", soon)
+		s, api := resetWatchServer(t, paused, signedOut, blocked, stale, due)
+		if err := s.saveBlockedEmails("blocked@example.com"); err != nil {
+			t.Fatal(err)
+		}
 		api.credits["stale"] = []resetCredit{{ID: "later", ResetType: "codex_rate_limits", Status: "available", ExpiresAt: &later}}
 		s.startUsagePolling(ctx, 10*time.Minute)
 		synctest.Wait()
